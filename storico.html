@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Storico analisi</title>
+<meta name="description" content="Lo storico delle tue analisi di cacca e pipì, con l'andamento del punteggio nel tempo.">
+<!-- Google AdSense: sostituisci ca-pub-XXXXXXXXXXXXXXXX con il tuo ID publisher (in tutto il file) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="topnav" aria-label="Sezioni">
+    <div class="topnav-in"><div class="tabs">
+      <a href="index.html">Cacca</a>
+      <a href="pipi.html">Pipì</a>
+      <a href="storico.html" aria-current="page">Storico</a>
+    </div></div>
+  </nav>
+  <header>
+    <div class="eyebrow" style="color:var(--accent)">Salvato solo su questo dispositivo</div>
+    <h1>Storico.</h1>
+    <p class="lede">Tutte le analisi che hai salvato e come cambia il punteggio nel tempo.</p>
+  </header>
+
+  <div class="stack">
+    <div class="empty" id="empty" hidden>
+      <h3>Ancora nessuna analisi</h3>
+      <p>Fai un'analisi e tocca "Salva nello storico". Qui vedrai il punteggio giorno per giorno.</p>
+      <div class="row-btns">
+        <a class="btn" href="index.html">Analizza la cacca</a>
+        <a class="btn light" href="pipi.html">Analizza la pipì</a>
+      </div>
+    </div>
+
+    <div class="stack" id="content" hidden>
+      <div class="stats">
+        <div class="stat"><span>Cacca · media 7 giorni</span><b id="s-cacca">–</b><small id="s-cacca-n"></small></div>
+        <div class="stat"><span>Pipì · media 7 giorni</span><b id="s-pipi">–</b><small id="s-pipi-n"></small></div>
+        <div class="stat"><span>Analisi salvate</span><b id="s-total">0</b><small id="s-since"></small></div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-head">
+          <h3>Punteggio, ultimi 30 giorni</h3>
+          <div class="legend"><span><i style="background:var(--stool)"></i>Cacca</span><span><i style="background:var(--pee)"></i>Pipì</span></div>
+        </div>
+        <svg id="chart" role="img" aria-label="Andamento del punteggio negli ultimi 30 giorni"></svg>
+      </div>
+
+<!-- AdSense: banner nello storico. Sostituisci data-ad-slot con l'ID dell'unità creata in AdSense -->
+<div class="ad-wrap" aria-label="Pubblicità">
+  <span class="ad-tag">Pubblicità</span>
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="7777777777" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Filtro" style="margin:0">
+          <button data-f="all" aria-pressed="true">Tutto</button>
+          <button data-f="cacca" aria-pressed="false">Cacca</button>
+          <button data-f="pipi" aria-pressed="false">Pipì</button>
+        </div>
+        <div class="right">
+          <button class="btn light" id="export">Esporta CSV</button>
+          <button class="btn light danger" id="clear">Cancella tutto</button>
+        </div>
+      </div>
+
+      <div class="stack" id="list" style="gap:22px"></div>
+    </div>
+  </div>
+
+  <p class="disclaimer">I dati restano nel browser di questo dispositivo e non vengono inviati a nessuno. Se cancelli i dati del sito o usi la navigazione privata, lo storico si perde: esporta il CSV per tenerne una copia.</p>
+</div>
+
+<script src="common.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const KIND = {
+    cacca: {name:"Cacca", color:"var(--stool)", short:"C"},
+    pipi:  {name:"Pipì",  color:"var(--pee)",   short:"P"},
+  };
+  let filter = "all";
+
+  const fmtDay = d => d.toLocaleDateString("it-IT", {weekday:"long", day:"numeric", month:"long"});
+  const fmtTime = d => d.toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  function render(){
+    const all = CS.load().sort((a,b) => new Date(b.ts) - new Date(a.ts));
+    $("#empty").hidden = all.length > 0;
+    $("#content").hidden = all.length === 0;
+    if (!all.length) return;
+
+    // Stats
+    ["cacca","pipi"].forEach(k => {
+      const a = CS.avg(k, 7);
+      const n = all.filter(e => e.kind === k && Date.now() - new Date(e.ts) < 7*864e5).length;
+      $("#s-"+k).textContent = a ?? "–";
+      $("#s-"+k).style.color = a == null ? "" : CS.tone(a);
+      $("#s-"+k+"-n").textContent = n ? `${n} ${n === 1 ? "analisi" : "analisi"} questa settimana` : "Nessuna questa settimana";
+    });
+    $("#s-total").textContent = all.length;
+    $("#s-since").textContent = "Dal " + new Date(all[all.length-1].ts).toLocaleDateString("it-IT", {day:"numeric", month:"long", year:"numeric"});
+
+    drawChart(all);
+
+    // List grouped by day
+    const shown = all.filter(e => filter === "all" || e.kind === filter);
+    const days = new Map();
+    shown.forEach(e => {
+      const d = new Date(e.ts); const key = d.toDateString();
+      if (!days.has(key)) days.set(key, {d, items:[]});
+      days.get(key).items.push(e);
+    });
+    $("#list").innerHTML = shown.length ? [...days.values()].map(({d, items}) => `
+      <div class="day">
+        <h4>${fmtDay(d)}</h4>
+        <div class="entries">${items.map(e => {
+          const k = KIND[e.kind] || {name:e.kind, color:"var(--muted)", short:"?"};
+          const p = Object.entries(e.params || {}).map(([a,b]) => `${esc(a)}: ${esc(b)}`).join(" · ");
+          return `<div class="entry">
+            <div class="kind" style="background:${k.color}" aria-hidden="true">${k.short}</div>
+            <div class="main"><b>${k.name} · ${esc(e.verdict || "")}</b><p>${fmtTime(new Date(e.ts))} · ${e.source === "foto" ? "da foto" : "inserita a mano"}${p ? " · " + p : ""}</p>
+              ${(e.flags && e.flags.length) ? `<p style="color:var(--bad)">${esc(e.flags[0])}</p>` : ""}</div>
+            <span class="pill" style="color:${CS.tone(e.score)};background:color-mix(in srgb, ${CS.tone(e.score)} 14%, transparent)">${e.score}</span>
+            <button class="del" data-id="${e.id}" aria-label="Elimina questa analisi" title="Elimina">×</button>
+          </div>`;
+        }).join("")}</div>
+      </div>`).join("") : `<p class="hint" style="text-align:center">Nessuna analisi di questo tipo.</p>`;
+  }
+
+  function drawChart(all){
+    const svg = $("#chart");
+    const W = Math.max(280, svg.clientWidth || 600), H = 220;
+    const pad = {l:30, r:12, t:12, b:26};
+    const end = new Date(); end.setHours(23,59,59,999);
+    const start = new Date(end.getTime() - 30*864e5);
+    const x = t => pad.l + (t - start) / (end - start) * (W - pad.l - pad.r);
+    const y = v => pad.t + (1 - v/100) * (H - pad.t - pad.b);
+    let g = "";
+    [0,50,100].forEach(v => {
+      g += `<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/>`;
+      g += `<text x="${pad.l-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+    });
+    for (let i = 0; i <= 3; i++){
+      const t = new Date(start.getTime() + i * 10*864e5 + (i === 3 ? -864e5/2 : 0));
+      g += `<text x="${x(t)}" y="${H-6}" text-anchor="${i === 0 ? "start" : i === 3 ? "end" : "middle"}">${t.toLocaleDateString("it-IT",{day:"numeric",month:"short"})}</text>`;
+    }
+    ["pipi","cacca"].forEach(k => {
+      const pts = all.filter(e => e.kind === k && new Date(e.ts) >= start).sort((a,b) => new Date(a.ts) - new Date(b.ts))
+        .map(e => [x(new Date(e.ts)), y(e.score), e]);
+      if (!pts.length) return;
+      const c = KIND[k].color;
+      if (pts.length > 1){
+        g += `<path d="M${pts.map(p => p[0].toFixed(1)+","+p[1].toFixed(1)).join("L")}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      }
+      pts.forEach((p,i) => {
+        const last = i === pts.length - 1;
+        g += `<circle cx="${p[0]}" cy="${p[1]}" r="${last ? 5 : 3.5}" fill="${last ? c : "var(--surface)"}" stroke="${c}" stroke-width="2"><title>${KIND[k].name}: ${p[2].score} · ${new Date(p[2].ts).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</title></circle>`;
+      });
+    });
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = g;
+  }
+
+  // Filter
+  document.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => {
+    filter = b.dataset.f;
+    document.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b));
+    render();
+  }));
+
+  // Delete one
+  $("#list").addEventListener("click", ev => {
+    const btn = ev.target.closest(".del"); if (!btn) return;
+    CS.remove(btn.dataset.id); CS.toast("Analisi eliminata"); render();
+  });
+
+  // Clear all, with a second tap to confirm
+  let armTimer;
+  $("#clear").addEventListener("click", () => {
+    const b = $("#clear");
+    if (!b.classList.contains("armed")){
+      b.classList.add("armed"); b.textContent = "Tocca di nuovo per eliminare tutto";
+      armTimer = setTimeout(() => { b.classList.remove("armed"); b.textContent = "Cancella tutto"; }, 4000);
+      return;
+    }
+    clearTimeout(armTimer);
+    b.classList.remove("armed"); b.textContent = "Cancella tutto";
+    CS.clear(); CS.toast("Storico cancellato"); render();
+  });
+
+  // CSV export
+  $("#export").addEventListener("click", () => {
+    const rows = CS.load().sort((a,b) => new Date(a.ts) - new Date(b.ts));
+    const q = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
+    const lines = [["data","tipo","punteggio","giudizio","origine","parametri","segnali"].join(";")];
+    rows.forEach(e => lines.push([
+      new Date(e.ts).toLocaleString("it-IT"), KIND[e.kind]?.name || e.kind, e.score, e.verdict, e.source,
+      Object.entries(e.params || {}).map(([a,b]) => `${a}: ${b}`).join(" | "), (e.flags || []).join(" | ")
+    ].map(q).join(";")));
+    const blob = new Blob(["﻿" + lines.join("\n")], {type:"text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `storico-analisi-${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+  render();
+})();
+</script>
+</body>
+</html>
