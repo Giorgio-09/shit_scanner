@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pipì Score</title>
+<meta name="description" content="Valuta la tua pipì e il tuo livello di idratazione da colore, limpidezza e altri parametri, a mano o da una foto.">
+<!-- Google AdSense: sostituisci ca-pub-XXXXXXXXXXXXXXXX con il tuo ID publisher (in tutto il file) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+<style>
+.eyebrow{color:var(--pee)}
+.hydro{display:flex;flex-direction:column;gap:8px}
+.hydro-scale{position:relative;height:10px;border-radius:10px;background:linear-gradient(90deg,#f4f3ea,#f6ec9b,#e8c63a,#d9a521,#c27f12)}
+.hydro-scale i{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 2px var(--fg),0 2px 6px rgba(0,0,0,.2);transform:translate(-50%,-50%);transition:left .5s}
+.hydro-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.hydro-head{display:flex;justify-content:space-between;font-size:13px}
+.hydro-head b{font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="topnav" aria-label="Sezioni">
+    <div class="topnav-in"><div class="tabs">
+      <a href="index.html">Cacca</a>
+      <a href="pipi.html" aria-current="page">Pipì</a>
+      <a href="storico.html">Storico</a>
+    </div></div>
+  </nav>
+  <header>
+    <div class="eyebrow">Basato sulla scala colore dell'idratazione</div>
+    <h1>Pipì Score.</h1>
+    <p class="lede">Guarda il colore, rispondi a poche domande. Scopri quanto sei idratato.</p>
+    <div class="seg" role="group" aria-label="Modalità">
+      <button id="mode-manual" aria-pressed="true">Inserisci a mano</button>
+      <button id="mode-photo" aria-pressed="false">Analizza foto</button>
+    </div>
+  </header>
+<!-- AdSense: banner sotto il titolo. Sostituisci data-ad-slot con l'ID dell'unità creata in AdSense -->
+<div class="ad-wrap leader" aria-label="Pubblicità">
+  <span class="ad-tag">Pubblicità</span>
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="4444444444" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+  <div class="grid">
+    <div class="col">
+
+      <section id="photo-section" hidden>
+        <h3 class="group-title">FOTO</h3>
+        <div class="group">
+          <label class="drop" id="drop" for="file">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <strong>Carica una foto</strong>
+            <p>Per un colore fedele: bicchiere trasparente, sfondo bianco, luce naturale. La foto resta sul tuo dispositivo.</p>
+            <input type="file" id="file" accept="image/*" class="sr">
+          </label>
+          <div class="photo-out" id="photo-out" hidden>
+            <canvas id="preview" width="320" height="320" aria-label="Anteprima foto analizzata"></canvas>
+            <div class="found">
+              <div class="kv"><span>Colore rilevato</span><span id="f-color">–</span></div>
+              <div class="kv"><span>Area riconosciuta</span><span id="f-area">–</span></div>
+              <p class="conf" id="f-note">Stima automatica, fatta interamente nel browser.</p>
+              <div><button class="btn ghost" id="again">Scegli un'altra foto</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h3 class="group-title">COLORE</h3>
+        <div class="group">
+          <div class="swatches eight" role="radiogroup" aria-label="Colore" id="swatches"></div>
+          <p class="hint" id="color-hint"></p>
+        </div>
+      </section>
+
+      <section>
+        <h3 class="group-title">DETTAGLI</h3>
+        <div class="group rows">
+          <div class="row"><span class="lbl" id="l-clarity">Limpidezza</span><div class="pills" role="radiogroup" aria-labelledby="l-clarity" data-key="clarity"></div></div>
+          <div class="row"><span class="lbl" id="l-foam">Schiuma</span><div class="pills" role="radiogroup" aria-labelledby="l-foam" data-key="foam"></div></div>
+          <div class="row"><span class="lbl" id="l-smell">Odore</span><div class="pills" role="radiogroup" aria-labelledby="l-smell" data-key="smell"></div></div>
+          <div class="row"><span class="lbl" id="l-amount">Quantità</span><div class="pills" role="radiogroup" aria-labelledby="l-amount" data-key="amount"></div></div>
+          <div class="row"><span class="lbl" id="l-freq">Volte al giorno</span><div class="pills" role="radiogroup" aria-labelledby="l-freq" data-key="freq"></div></div>
+        </div>
+      </section>
+
+<!-- AdSense: annuncio tra le sezioni. Sostituisci data-ad-slot con l'ID dell'unità creata in AdSense -->
+<div class="ad-wrap" aria-label="Pubblicità">
+  <span class="ad-tag">Pubblicità</span>
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="5555555555" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+      <section>
+        <h3 class="group-title">SINTOMI</h3>
+        <div class="group rows">
+          <div class="row"><label for="t-burn">Bruciore o dolore</label><span class="toggle"><input type="checkbox" id="t-burn"></span></div>
+          <div class="row"><label for="t-urge">Urgenza improvvisa</label><span class="toggle"><input type="checkbox" id="t-urge"></span></div>
+          <div class="row"><label for="t-night">Ti svegli più di una volta di notte</label><span class="toggle"><input type="checkbox" id="t-night"></span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="result-col">
+    <aside class="result" aria-live="polite">
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="10"/>
+          <circle class="bar" id="ring-bar" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+        </svg>
+        <div class="num"><b id="score">0</b><span>su 100</span></div>
+      </div>
+      <div class="verdict"><h2 id="v-title">–</h2><p id="v-text"></p></div>
+      <div class="hydro">
+        <div class="hydro-head"><span>Idratazione</span><b id="hydro-label">–</b></div>
+        <div class="hydro-scale"><i id="hydro-dot" style="left:30%"></i></div>
+        <div class="hydro-labels"><span>Troppa acqua</span><span>Ideale</span><span>Disidratato</span></div>
+      </div>
+      <div class="flag" id="flag" hidden><b>!</b><span id="flag-text"></span></div>
+      <div class="bars" id="bars"></div>
+      <ul class="tips" id="tips"></ul>
+      <div class="save-box">
+        <button class="btn" id="save">Salva nello storico</button>
+        <small id="save-info"></small>
+      </div>
+    </aside>
+<!-- AdSense: riquadro sotto il punteggio. Sostituisci data-ad-slot con l'ID dell'unità creata in AdSense -->
+<div class="ad-wrap" aria-label="Pubblicità">
+  <span class="ad-tag">Pubblicità</span>
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="6666666666" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+    </div>
+  </div>
+
+  <p class="disclaimer">Pipì Score è un gioco informativo, non uno strumento medico. Urina rossa, marrone scuro o dall'odore dolciastro, bruciore o febbre sono motivi per sentire il tuo medico.</p>
+</div>
+
+<script src="common.js"></script>
+<script>
+(() => {
+  // ---------- Data ----------
+  // hydro: position on the hydration bar (0 = overhydrated, 100 = dehydrated); null = not a hydration colour
+  const COLORS = [
+    {k:"clear",  name:"Trasparente", hex:"#f4f3ea", s:75, hydro:5,  hydroLbl:"Forse troppa acqua", desc:"Quasi come acqua: stai bevendo molto, forse più del necessario.", tip:"Se bevi oltre 3 litri al giorno senza motivo puoi ridurre un po'. Bere troppo diluisce i sali."},
+    {k:"straw",  name:"Paglierino",  hex:"#f6ec9b", s:100, hydro:28, hydroLbl:"Ideale", desc:"Giallo paglierino chiaro: idratazione perfetta."},
+    {k:"yellow", name:"Giallo",      hex:"#e8c63a", s:85, hydro:50, hydroLbl:"Buona", desc:"Giallo pieno: sei idratato, ma un bicchiere in più non guasta.", tip:"Un bicchiere d'acqua ora ti riporta sul paglierino."},
+    {k:"dark",   name:"Giallo scuro",hex:"#d9a521", s:55, hydro:72, hydroLbl:"Leggera disidratazione", desc:"Giallo scuro: il corpo sta risparmiando acqua.", tip:"Bevi 2 bicchieri d'acqua nella prossima ora."},
+    {k:"amber",  name:"Ambra",       hex:"#c27f12", s:30, hydro:92, hydroLbl:"Disidratato", desc:"Ambra o miele: sei disidratato.", tip:"Bevi subito acqua a piccoli sorsi. Dopo sport o caldo aggiungi un po' di sali minerali."},
+    {k:"orange", name:"Arancione",   hex:"#e07b1f", s:35, hydro:null, hydroLbl:"Da valutare", desc:"Arancione: spesso vitamine del gruppo B, carote o farmaci. A volte disidratazione.", tip:"Se non prendi integratori o farmaci e persiste con feci chiare, senti il medico."},
+    {k:"brown",  name:"Marrone",     hex:"#6b3d16", s:10, hydro:null, hydroLbl:"Da valutare", desc:"Marrone scuro, color cola.", flag:"Urina marrone scura può indicare grave disidratazione o un problema a fegato o muscoli. Se non passa bevendo, senti il medico."},
+    {k:"red",    name:"Rosa / rossa",hex:"#d06a6a", s:5,  hydro:null, hydroLbl:"Da valutare", desc:"Rosa o rossa.", flag:"Può essere sangue nelle urine (o barbabietole, more, rabarbaro). Se non hai mangiato questi cibi, senti il medico."},
+  ];
+  const OPTS = {
+    clarity:{w:15, label:"Limpidezza", items:[["clear","Limpida",100],["hazy","Un po' torbida",60],["cloudy","Torbida",25]]},
+    foam:   {w:8,  label:"Schiuma",    items:[["little","Poca",100],["lasting","Persistente",45]]},
+    smell:  {w:8,  label:"Odore",      items:[["normal","Normale",100],["strong","Forte",65],["sweet","Dolciastro",30],["weird","Insolito",50]]},
+    amount: {w:7,  label:"Quantità",   items:[["low","Scarsa",50],["ok","Normale",100],["high","Abbondante",85]]},
+    freq:   {w:12, label:"Volte al giorno", items:[["low","Meno di 4",55],["ok","4–8",100],["high","Più di 8",55]]},
+  };
+  const W_COLOR = 40;
+
+  // Example starting state, so the result card is filled at first view
+  const state = {color:"straw", clarity:"clear", foam:"little", smell:"normal", amount:"ok", freq:"ok"};
+  let fromPhoto = false;
+
+  // ---------- Build UI ----------
+  const $ = s => document.querySelector(s);
+  const swEl = $("#swatches");
+  COLORS.forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = "sw"; btn.setAttribute("role","radio"); btn.dataset.k = c.k; btn.id = "sw-"+c.k;
+    btn.innerHTML = `<i style="background:${c.hex}"></i><span>${c.name}</span>`;
+    btn.onclick = () => { state.color = c.k; render(); };
+    swEl.appendChild(btn);
+  });
+  document.querySelectorAll(".pills").forEach(p => {
+    const key = p.dataset.key;
+    OPTS[key].items.forEach(([v,label]) => {
+      const b = document.createElement("button");
+      b.setAttribute("role","radio"); b.dataset.v = v; b.textContent = label; b.id = `p-${key}-${v}`;
+      b.onclick = () => { state[key] = v; render(); };
+      p.appendChild(b);
+    });
+  });
+  ["t-burn","t-urge","t-night"].forEach(id => $("#"+id).addEventListener("change", render));
+
+  // ---------- Scoring ----------
+  function compute(){
+    const c = COLORS.find(x => x.k === state.color);
+    const parts = [{lbl:"Colore", v:c.s, w:W_COLOR},
+      ...Object.entries(OPTS).map(([k,o]) => ({lbl:o.label, v:o.items.find(i=>i[0]===state[k])[2], w:o.w}))];
+    const tw = parts.reduce((a,p)=>a+p.w,0);
+    let score = parts.reduce((a,p)=>a+p.v*p.w,0)/tw;
+    const burn = $("#t-burn").checked, urge = $("#t-urge").checked, night = $("#t-night").checked;
+    if (burn) score -= 20;
+    if (urge) score -= 8;
+    if (night) score -= 5;
+    score = Math.max(0, Math.min(100, Math.round(score)));
+
+    const flags = [];
+    if (c.flag) flags.push(c.flag);
+    if (state.smell === "sweet") flags.push("Un odore dolciastro persistente può essere legato alla glicemia alta: vale la pena di controllarla.");
+    if (burn && (state.clarity !== "clear" || state.smell !== "normal")) flags.push("Bruciore con urina torbida o maleodorante fa pensare a un'infezione urinaria: senti il medico.");
+
+    const tips = [];
+    if (c.tip) tips.push(c.tip);
+    if (state.clarity !== "clear" && !burn) tips.push("Un po' di torbidità può dipendere da cristalli o dalla dieta. Se dura qualche giorno, fai un esame delle urine.");
+    if (state.foam === "lasting") tips.push("Schiuma che resta a lungo può indicare proteine nelle urine. Se la vedi spesso, chiedi un esame.");
+    if (state.smell === "strong") tips.push("Odore forte: spesso basta bere di più. Anche asparagi e caffè lo cambiano.");
+    if (state.freq === "high" || urge) tips.push("Andare molto spesso: riduci caffè e alcol la sera e osserva se migliora.");
+    if (state.freq === "low" && ["dark","amber"].includes(state.color)) tips.push("Poche volte al giorno e colore scuro: bevi con regolarità durante la giornata.");
+    if (night) tips.push("Prova a bere meno nelle 2 ore prima di dormire.");
+    if (!tips.length) tips.push("Tutto in ordine. Continua a bere con regolarità, circa 1,5–2 litri al giorno.");
+
+    let title, text;
+    if (score >= 90) { title = "Perfetta"; text = "Idratazione ideale e nessun segnale strano."; }
+    else if (score >= 75) { title = "Buona"; text = "Sei in forma, con qualche piccolo margine."; }
+    else if (score >= 55) { title = "Bevi un po' di più"; text = "Niente di grave, ma il corpo chiede acqua o attenzione."; }
+    else if (score >= 35) { title = "Da tenere d'occhio"; text = "Diversi parametri fuori posto. Osserva come cambia nei prossimi giorni."; }
+    else { title = "Fatti vedere"; text = "Ci sono segnali da non ignorare. Se persistono, parlane con il medico."; }
+    if (flags.length && score >= 55) { title = "Bene, ma con un segnale"; text = "Il punteggio regge, ma c'è un dettaglio da non ignorare."; }
+
+    return {score, parts, flags, tips, title, text, c};
+  }
+
+  let shown = 0;
+  function animateNumber(to){
+    const from = shown, t0 = performance.now(), dur = 600;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const step = now => {
+      const k = reduce ? 1 : Math.min(1,(now-t0)/dur);
+      const e = 1 - Math.pow(1-k,3);
+      $("#score").textContent = Math.round(from + (to-from)*e);
+      if (k < 1) requestAnimationFrame(step); else shown = to;
+    };
+    requestAnimationFrame(step);
+  }
+
+  function render(){
+    document.querySelectorAll(".sw").forEach(el => el.setAttribute("aria-checked", el.dataset.k === state.color));
+    document.querySelectorAll(".pills").forEach(p => p.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", b.dataset.v === state[p.dataset.key])));
+    const r = compute();
+    $("#color-hint").textContent = r.c.desc;
+    const bar = $("#ring-bar");
+    bar.style.strokeDashoffset = 326.73 * (1 - r.score/100);
+    bar.style.stroke = CS.tone(r.score);
+    animateNumber(r.score);
+    $("#v-title").textContent = r.title;
+    $("#v-text").textContent = r.text;
+    $("#hydro-label").textContent = r.c.hydroLbl;
+    $("#hydro-dot").parentElement.parentElement.style.opacity = r.c.hydro === null ? .4 : 1;
+    if (r.c.hydro !== null) $("#hydro-dot").style.left = r.c.hydro + "%";
+    $("#flag").hidden = !r.flags.length;
+    $("#flag-text").textContent = r.flags.join(" ");
+    $("#bars").innerHTML = r.parts.map(p => `<div class="bar-row"><span class="lbl">${p.lbl}</span><span class="meter"><i style="width:${p.v}%;background:${CS.tone(p.v)}"></i></span><span class="v">${p.v}</span></div>`).join("");
+    $("#tips").innerHTML = r.tips.map(t => `<li>${t}</li>`).join("");
+  }
+
+  // ---------- Mode switch ----------
+  const setMode = m => {
+    $("#mode-manual").setAttribute("aria-pressed", m === "manual");
+    $("#mode-photo").setAttribute("aria-pressed", m === "photo");
+    $("#photo-section").hidden = m !== "photo";
+  };
+  $("#mode-manual").onclick = () => setMode("manual");
+  $("#mode-photo").onclick = () => setMode("photo");
+
+  // ---------- Photo analysis (all in-browser) ----------
+  const drop = $("#drop"), file = $("#file");
+  ["dragenter","dragover"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave","drop"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", ev => { const f = ev.dataTransfer.files[0]; if (f) load(f); });
+  file.addEventListener("change", () => { if (file.files[0]) load(file.files[0]); });
+  $("#again").onclick = () => { file.value = ""; file.click(); };
+
+  function load(f){
+    if (!f.type.startsWith("image/")) { $("#f-note").textContent = "Il file non è un'immagine. Scegli una foto JPG o PNG."; return; }
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => { analyze(img); URL.revokeObjectURL(url); };
+    img.onerror = () => { $("#photo-out").hidden = false; drop.hidden = true; $("#f-note").textContent = "Non riesco ad aprire questa foto. Prova a salvarla come JPG."; };
+    img.src = url;
+  }
+
+  function analyze(img){
+    const N = 120;
+    const side = Math.min(img.width, img.height);
+    const sx = (img.width - side)/2, sy = (img.height - side)/2;
+    $("#preview").getContext("2d").drawImage(img, sx, sy, side, side, 0, 0, 320, 320);
+    const cv = document.createElement("canvas"); cv.width = cv.height = N;
+    const ctx = cv.getContext("2d", {willReadFrequently:true});
+    ctx.drawImage(img, sx, sy, side, side, 0, 0, N, N);
+    const px = ctx.getImageData(0,0,N,N).data;
+
+    // Liquid-like pixels: yellow/amber/orange/brown or pink/red, with enough colour to not be the white background
+    let n = 0, red = 0, sr = 0, sg = 0, sb = 0;
+    for (let i = 0; i < N*N; i++){
+      const r = px[i*4], g = px[i*4+1], b = px[i*4+2];
+      const [h,s,l] = CS.rgb2hsl(r,g,b);
+      if (l < .12 || l > .95 || s < .18) continue;
+      const yellowish = h >= 15 && h <= 65;
+      const reddish = (h < 15 || h > 330) && s > .25;
+      if (!yellowish && !reddish) continue;
+      n++; if (reddish) red++;
+      sr += r; sg += g; sb += b;
+    }
+    const coverage = n/(N*N);
+    $("#photo-out").hidden = false; drop.hidden = true;
+
+    let ck;
+    if (coverage < .03){
+      ck = "clear";
+      $("#f-area").textContent = "Quasi nessun colore";
+      $("#f-note").textContent = "Non vedo colore: la pipì sembra trasparente, oppure non è inquadrata. Controlla il colore qui sotto.";
+    } else {
+      const ar = sr/n, ag = sg/n, ab = sb/n;
+      const [H,S,L] = CS.rgb2hsl(ar,ag,ab);
+      if (red/n > .4) ck = "red";
+      else if (L < .3) ck = "brown";
+      else if (H < 32 && S > .5) ck = "orange";
+      else if (L > .78) ck = "straw";
+      else if (L > .64) ck = "yellow";
+      else if (L > .52) ck = "dark";
+      else ck = "amber";
+      $("#f-area").textContent = `${Math.round(coverage*100)}% dell'immagine`;
+      $("#f-note").textContent = "Stima automatica fatta nel browser: la foto non viene inviata da nessuna parte. La luce cambia molto il colore, quindi controllalo qui sotto e completa i dettagli.";
+      const hex = "#" + [ar,ag,ab].map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+      state.color = ck; fromPhoto = true;
+      $("#f-color").innerHTML = `<i class="dot" style="background:${hex}"></i>${COLORS.find(c=>c.k===ck).name}`;
+      render();
+      return;
+    }
+    state.color = ck; fromPhoto = true;
+    $("#f-color").innerHTML = `<i class="dot" style="background:#f4f3ea"></i>Trasparente`;
+    render();
+  }
+
+  // ---------- Storico ----------
+  CS.bindSave("pipi", () => {
+    const r = compute();
+    const params = {"Colore": r.c.name, "Idratazione": r.c.hydroLbl};
+    Object.entries(OPTS).forEach(([k,o]) => { params[o.label] = o.items.find(i => i[0] === state[k])[1]; });
+    if ($("#t-burn").checked) params["Bruciore"] = "Sì";
+    if ($("#t-urge").checked) params["Urgenza"] = "Sì";
+    if ($("#t-night").checked) params["Risvegli notturni"] = "Sì";
+    return {score:r.score, verdict:r.title, source: fromPhoto ? "foto" : "manuale", params, flags:r.flags};
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
